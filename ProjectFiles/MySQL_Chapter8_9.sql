@@ -18,8 +18,31 @@ SELECT customer_id, first_name, last_name,
                  LEFT(last_name, 5), customer_id)) AS userid
 FROM customer;
 -- Query 1.B 
-SELECT *
-FROM (SELECT customer_id, first_name, last_name,
+SELECT t.*, CONCAT(t.user_id, '@sakila.org') AS new_email
+FROM (SELECT customer_id,
+			first_name,
+            last_name,
 		LOWER(CONCAT(LEFT(first_name, 2), '_',
-                 LEFT(last_name, 5), customer_id)) AS userid,
-                 CONCAT(user_id, '@sakila.org'))
+                 LEFT(last_name, 5),
+                 customer_id)) AS userid
+		FROM customer
+				) AS t;
+/*************************************************************
+Query 2: Write a query the displays the following rental information sorted by the rental date. 
+Required functions: QUARTER, WEEK, TIME_FORMAT.
+**************************************************************/
+SELECT rental_date, 
+		QUARTER(rental_date) AS rental_quarter,
+        WEEK(rental_date) AS rental_week,
+        TIME_FORMAT(rental_date, '%h:%i %p') AS rental_time
+FROM rental
+ORDER BY rental_date;
+/*************************************************************
+Query 3: Your store will NOT be open during the holiday weekend. So, write a query that will establish a new due date based on the following rule. If it’s due on
+the weekend (Sunday = DOW 1, Saturday = DOW 7) then establish a new due date by adding 2 if it’s due on a Saturday and adding 1 if it’s due on a Sunday.
+Query 3.A: First get the subquery working that displays the following rental information. NOTE: that the rental duration is in the film table but to get to it you
+must join the following tables: rental, inventory, and film. ALSO, filter to ONLY display rentals that have NOT been returned.
+Query 3.B: Use the previous query as a subquery in your FROM clause, base query will return all columns from the subquery using the wildcard (*) AND also use
+a CASE function to create a new due date
+**************************************************************/
+-- Query 3
