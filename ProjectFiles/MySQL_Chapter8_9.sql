@@ -18,15 +18,15 @@ SELECT customer_id, first_name, last_name,
                  LEFT(last_name, 5), customer_id)) AS userid
 FROM customer;
 -- Query 1.B 
-SELECT t.*, CONCAT(t.user_id, '@sakila.org') AS new_email
+SELECT *, CONCAT(t.user_id, '@sakila.org') AS new_email
 FROM (SELECT customer_id,
 			first_name,
             last_name,
 		LOWER(CONCAT(LEFT(first_name, 2), '_',
                  LEFT(last_name, 5),
-                 customer_id)) AS userid
+                 customer_id)) AS user_id
 		FROM customer
-				) AS t;
+				) t;
 /*************************************************************
 Query 2: Write a query the displays the following rental information sorted by the rental date. 
 Required functions: QUARTER, WEEK, TIME_FORMAT.
