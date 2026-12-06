@@ -45,4 +45,35 @@ must join the following tables: rental, inventory, and film. ALSO, filter to ONL
 Query 3.B: Use the previous query as a subquery in your FROM clause, base query will return all columns from the subquery using the wildcard (*) AND also use
 a CASE function to create a new due date
 **************************************************************/
--- Query 3
+-- Query 3.A
+SELECT rental_id, customer_id, rental_date,
+		rental_duration,
+        DATE_ADD(rental_date, INTERVAL rental_duration DAY) AS due_date,
+        DAYOFWEEK(DATE_ADD(rental_date, INTERVAL rental_duration DAY)
+        ) AS due_date_dow
+FROM rental r
+	JOIN inventory i
+		ON r.inventory_id = i.inventory_id
+	JOIN film f
+		ON i.film_id = f.film_id
+WHERE return_date IS NULL;
+
+-- Query 3.B
+SELECT *,
+	CASE due_date_dow
+		WHEN 7 THEN DATE_ADD(due_date, INTERVAL 2 DAY)
+		WHEN 1 THEN DATE_ADD(due_date, INTERVAL 1 DAY)
+		ELSE due_date
+	END AS new_due_date
+FROM (SELECT rental_id, customer_id, rental_date,
+        DATE_ADD(rental_date, INTERVAL rental_duration DAY) AS due_date,
+        DAYOFWEEK(DATE_ADD(rental_date, INTERVAL rental_duration DAY)
+        ) AS due_date_dow
+	FROM rental r
+		JOIN inventory i
+			ON r.inventory_id = i.inventory_id
+		JOIN film f
+			ON i.film_id = f.film_id
+	WHERE return_date IS NULL) t
+WHERE due_date_dow IN (1,7)
+ORDER BY rental_id;
